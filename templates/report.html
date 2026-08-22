@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        ARTEMIS Scope Report -
+        {{ assessment["organization"] }}
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #030912;
+            --panel: #08131f;
+            --border: #19354d;
+            --text: #eaf2f8;
+            --muted: #70869a;
+            --blue: #77c7ff;
+            --green: #79dcb8;
+            --yellow: #ead26a;
+            --purple: #bb9cff;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+        }
+
+        a {
+            color: var(--blue);
+        }
+
+        .report {
+            width: min(
+                1180px,
+                calc(100% - 40px)
+            );
+
+            margin: 32px auto;
+        }
+
+        .header,
+        .section,
+        .location-card {
+            border: 1px solid var(--border);
+            background: var(--panel);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            background: linear-gradient(
+                135deg,
+                #071829,
+                #06111d
+            );
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .brand img {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+        }
+
+        .brand-title {
+            font-size: 18px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .brand-title span {
+            color: #48adff;
+        }
+
+        .report-type,
+        .label {
+            color: #7189a0;
+            font-size: 9px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 31px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle,
+        .description {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .description {
+            margin-bottom: 18px;
+        }
+
+        .status {
+            border: 1px solid #2c719f;
+            background: #0c2943;
+            color: #77c6ff;
+            border-radius: 999px;
+            padding: 8px 13px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .header-meta,
+        .summary-grid,
+        .intelligence-grid,
+        .location-fields {
+            display: grid;
+            gap: 12px;
+        }
+
+        .header-meta {
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            margin-top: 25px;
+        }
+
+        .summary-grid {
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(135px, 1fr)
+                );
+        }
+
+        .intelligence-grid {
+            grid-template-columns:
+                repeat(2, 1fr);
+        }
+
+        .location-fields {
+            grid-template-columns:
+                repeat(2, 1fr);
+        }
+
+        .meta-card,
+        .summary-card,
+        .intel-card,
+        .location-field,
+        .finding,
+        .evidence-item {
+            border: 1px solid #17344e;
+            background: #07111c;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .summary-value {
+            font-size: 26px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 7px;
+        }
+
+        .website-card {
+            border-color: #22614e;
+            background:
+                rgba(
+                    11,
+                    50,
+                    40,
+                    0.22
+                );
+        }
+
+        .intel-primary {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 8px 0 10px;
+            word-break: break-word;
+        }
+
+        .website-card .intel-primary {
+            color: var(--green);
+        }
+
+        .intel-line,
+        .location-address,
+        .location-reason,
+        .finding-body,
+        .evidence-context,
+        .methodology {
+            color: #91a7b9;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .source-link,
+        .intel-link {
+            color: var(--blue);
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .location-card {
+            border-color: #2a5f88;
+
+            background: linear-gradient(
+                135deg,
+                rgba(
+                    8,
+                    30,
+                    49,
+                    0.95
+                ),
+                rgba(
+                    5,
+                    17,
+                    28,
+                    0.95
+                )
+            );
+        }
+
+        .location-top {
+            display: grid;
+            grid-template-columns:
+                1fr 1.15fr;
+
+            gap: 22px;
+        }
+
+        .location-name {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .location-address {
+            margin-bottom: 17px;
+        }
+
+        .field-value {
+            color: #dce9f3;
+            font-size: 11px;
+            margin-top: 5px;
+            word-break: break-word;
+        }
+
+        .location-badges,
+        .map-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .badge,
+        .severity,
+        .reference-type {
+            border: 1px solid #3476a5;
+            border-radius: 999px;
+            padding: 5px 9px;
+            color: #80caff;
+            font-size: 8px;
+            font-weight: bold;
+        }
+
+        .reference-type {
+            display: inline-block;
+            border-color: #59498d;
+            color: var(--purple);
+            white-space: nowrap;
+        }
+
+        .location-reason {
+            border-left:
+                3px solid #2d719e;
+
+            margin-top: 17px;
+            padding: 10px 13px;
+        }
+
+        .map-frame {
+            min-height: 335px;
+            border: 1px solid #284f6b;
+            border-radius: 11px;
+            overflow: hidden;
+            background: #06101a;
+        }
+
+        .map-frame iframe {
+            border: 0;
+            display: block;
+            width: 100%;
+            min-height: 335px;
+        }
+
+        .map-button,
+        .print-button {
+            border: 1px solid #3275a8;
+            background: #123554;
+            color: #93d4ff;
+            text-decoration: none;
+            padding: 9px 12px;
+            border-radius: 7px;
+            font-size: 9px;
+            font-weight: bold;
+        }
+
+        .print-row {
+            margin-top: 18px;
+        }
+
+        .print-button {
+            background: #176aa3;
+            color: white;
+        }
+
+        .attribution,
+        .evidence-meta,
+        .finding-asset {
+            color: #667f94;
+            font-size: 9px;
+        }
+
+        .attribution {
+            margin-top: 10px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            vertical-align: top;
+            border-bottom:
+                1px solid #173047;
+
+            padding: 11px;
+            font-size: 10px;
+        }
+
+        th {
+            color: #6f879c;
+            font-size: 8px;
+        }
+
+        td {
+            color: #b5c5d3;
+        }
+
+        .finding-list,
+        .evidence-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .finding-header {
+            display: flex;
+            justify-content:
+                space-between;
+
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .finding-title {
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .severity-review {
+            border-color: #77672b;
+            color: var(--yellow);
+        }
+
+        .finding-body {
+            margin-top: 8px;
+        }
+
+        .evidence-source {
+            color: #84cfff;
+            font-size: 10px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .interpretation-note {
+            border: 1px solid #28465f;
+
+            background:
+                rgba(
+                    14,
+                    40,
+                    61,
+                    0.35
+                );
+
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 18px;
+            color: #8fa9bd;
+            font-size: 11px;
+        }
+
+        .methodology p {
+            margin-bottom: 12px;
+        }
+
+        .limitation {
+            border-left:
+                3px solid #a07f2d;
+
+            background:
+                rgba(
+                    97,
+                    74,
+                    18,
+                    0.12
+                );
+
+            padding: 12px 14px;
+            margin-top: 15px;
+        }
+
+        .empty {
+            color: #637c91;
+            font-size: 11px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #50677c;
+            font-size: 9px;
+            padding: 14px 0 35px;
+        }
+
+        @media (
+            max-width: 850px
+        ) {
+            .header-meta,
+            .intelligence-grid,
+            .location-top {
+                grid-template-columns:
+                    1fr;
+            }
+
+            .location-fields {
+                grid-template-columns:
+                    1fr;
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+
+            body {
+                background: white;
+                color: #111;
+            }
+
+            .report {
+                width: 100%;
+                margin: 0;
+            }
+
+            .map-frame,
+            .print-row {
+                display: none;
+            }
+
+            .header,
+            .section,
+            .location-card,
+            .meta-card,
+            .summary-card,
+            .intel-card,
+            .location-field,
+            .finding,
+            .evidence-item {
+                background:
+                    white !important;
+
+                color: #111 !important;
+
+                border-color:
+                    #ccd3d8 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="report">
+
+    <header class="header">
+
+        <div class="header-top">
+
+            <div>
+
+                <div class="brand">
+
+                    {% if logo_data_uri %}
+
+                    <img
+                        src="{{ logo_data_uri }}"
+                        alt="ARTEMIS Scope"
+                    >
+
+                    {% endif %}
+
+                    <div>
+
+                        <div class="brand-title">
+                            ARTEMIS
+                            <span>SCOPE</span>
+                        </div>
+
+                        <div class="report-type">
+                            EXTERNAL INTELLIGENCE
+                            ASSESSMENT REPORT
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <h1>
+                    {{ assessment["organization"] }}
+                </h1>
+
+                <div class="subtitle">
+                    Zero-Knowledge External
+                    Intelligence Assessment
+                </div>
+
+            </div>
+
+
+            <div class="status">
+                {{ assessment["status"] }}
+            </div>
+
+        </div>
+
+
+        <div class="header-meta">
+
+            <div class="meta-card">
+
+                <div class="label">
+                    Assessment ID
+                </div>
+
+                <div class="field-value">
+                    {{ assessment["id"] }}
+                </div>
+
+            </div>
+
+
+            <div class="meta-card">
+
+                <div class="label">
+                    Generated
+                </div>
+
+                <div class="field-value">
+                    {{ generated_at }}
+                </div>
+
+            </div>
+
+
+            <div class="meta-card">
+
+                <div class="label">
+                    Authorization
+                </div>
+
+                <div class="field-value">
+                    Confirmed by assessment
+                    operator
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="print-row">
+
+            <button
+                class="print-button"
+                onclick="window.print()"
+            >
+                PRINT / SAVE AS PDF
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <section class="section">
+
+        <div class="section-title">
+            Executive Summary
+        </div>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+
+                <div class="label">
+                    Confirmed Assets
+                </div>
+
+                <div class="summary-value">
+                    {{ stats["confirmed"] }}
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="label">
+                    Candidate Hosts
+                </div>
+
+                <div class="summary-value">
+                    {{ stats["candidate_hosts"] }}
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="label">
+                    Unique Candidate Roots
+                </div>
+
+                <div class="summary-value">
+                    {{ stats["candidate_roots"] }}
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="label">
+                    Public Accounts
+                </div>
+
+                <div class="summary-value">
+                    {{ stats["public_accounts"] }}
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="label">
+                    Authoritative References
+                </div>
+
+                <div class="summary-value">
+                    {{ stats["authoritative_references"] }}
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="label">
+                    Evidence
+                </div>
+
+                <div class="summary-value">
+                    {{ stats["evidence"] }}
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="label">
+                    Findings
+                </div>
+
+                <div class="summary-value">
+                    {{ stats["findings"] }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="section">
+
+        <div class="section-title">
+            Organization Intelligence
+        </div>
+
+        <div class="intelligence-grid">
+
+            <div class="intel-card website-card">
+
+                <div class="label">
+                    Official Website Candidate
+                </div>
+
+                {% if primary_website %}
+
+                <div class="intel-primary">
+                    {{ primary_website["root_domain"] }}
+                </div>
+
+                <div class="intel-line">
+                    Candidate Confidence:
+                    {{ primary_website["confidence"] }}%
+                </div>
+
+                <div class="intel-line">
+                    Evidence:
+                    {{ primary_website["evidence_level"] }}
+                </div>
+
+                <div class="intel-line">
+                    Status:
+                    {{ primary_website["status"] }}
+                </div>
+
+                {% else %}
+
+                <div class="empty">
+                    No reliable website candidate.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="intel-card">
+
+                <div class="label">
+                    Public Location Candidate
+                </div>
+
+                {% if best_location %}
+
+                <div class="intel-primary">
+                    {{
+                        best_location.get("city")
+                        or "Unknown city"
+                    }},
+                    {{
+                        best_location.get("country")
+                        or "Unknown country"
+                    }}
+                </div>
+
+                <div class="intel-line">
+                    Confidence:
+                    {{ best_location["confidence"] }}%
+                </div>
+
+                <div class="intel-line">
+                    Status:
+                    {{ best_location["status"] }}
+                </div>
+
+                <div class="intel-line">
+                    Location Basis:
+                    {{
+                        best_location.get(
+                            "location_basis"
+                        )
+                        or "Unknown"
+                    }}
+                </div>
+
+                {% if
+                    best_location.get(
+                        "source_match"
+                    ) is not none
+                %}
+
+                <div class="intel-line">
+                    Source Match:
+                    {{ best_location["source_match"] }}%
+                </div>
+
+                {% endif %}
+
+                {% else %}
+
+                <div class="empty">
+                    No reliable public
+                    location candidate.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    {% if best_location %}
+
+    <section class="location-card">
+
+        <div class="section-title">
+            Public Location Intelligence
+        </div>
+
+        <div class="description">
+            Public geographic identity
+            correlated with organization
+            evidence.
+        </div>
+
+        <div class="location-top">
+
+            <div>
+
+                <div class="location-name">
+                    {{
+                        best_location["name"]
+                        or assessment["organization"]
+                    }}
+                </div>
+
+
+                <div class="location-address">
+
+                    {% if
+                        best_location.get(
+                            "location_basis"
+                        )
+                        ==
+                        "DIRECT_OFFICIAL_MAP_REFERENCE"
+                    %}
+
+                    Direct public map reference
+                    published by the candidate
+                    organization website.
+
+                    {% elif
+                        best_location.get(
+                            "location_basis"
+                        )
+                        ==
+                        "WEBSITE_ADDRESS_GEOCODE"
+                    %}
+
+                    Website-derived address hint:
+                    {{
+                        best_location.get(
+                            "query_used"
+                        )
+                        or "—"
+                    }}
+
+                    {% else %}
+
+                    {{
+                        best_location.get(
+                            "display_name"
+                        )
+                        or "—"
+                    }}
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="location-fields">
+
+                    <div class="location-field">
+
+                        <div class="label">
+                            City
+                        </div>
+
+                        <div class="field-value">
+                            {{
+                                best_location.get(
+                                    "city"
+                                )
+                                or "Unknown"
+                            }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="location-field">
+
+                        <div class="label">
+                            Country
+                        </div>
+
+                        <div class="field-value">
+                            {{
+                                best_location.get(
+                                    "country"
+                                )
+                                or "Unknown"
+                            }}
+                        </div>
+
+                    </div>
+
+
+                    {% if
+                        best_location.get(
+                            "location_basis"
+                        )
+                        ==
+                        "DIRECT_OFFICIAL_MAP_REFERENCE"
+                    %}
+
+                    <div class="location-field">
+
+                        <div class="label">
+                            Official Latitude
+                        </div>
+
+                        <div class="field-value">
+
+                            {% if
+                                best_location.get(
+                                    "latitude"
+                                )
+                            %}
+
+                            {{
+                                best_location[
+                                    "latitude"
+                                ]
+                            }}
+
+                            {% else %}
+
+                            Not exposed in
+                            resolved map URL
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="location-field">
+
+                        <div class="label">
+                            Official Longitude
+                        </div>
+
+                        <div class="field-value">
+
+                            {% if
+                                best_location.get(
+                                    "longitude"
+                                )
+                            %}
+
+                            {{
+                                best_location[
+                                    "longitude"
+                                ]
+                            }}
+
+                            {% else %}
+
+                            Not exposed in
+                            resolved map URL
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+
+                    <div class="location-field">
+
+                        <div class="label">
+                            Latitude
+                        </div>
+
+                        <div class="field-value">
+                            {{
+                                best_location.get(
+                                    "latitude"
+                                )
+                                or "—"
+                            }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="location-field">
+
+                        <div class="label">
+                            Longitude
+                        </div>
+
+                        <div class="field-value">
+                            {{
+                                best_location.get(
+                                    "longitude"
+                                )
+                                or "—"
+                            }}
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    <div class="location-field">
+
+                        <div class="label">
+                            Location Basis
+                        </div>
+
+                        <div class="field-value">
+                            {{
+                                best_location.get(
+                                    "location_basis"
+                                )
+                                or "Unknown"
+                            }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="location-field">
+
+                        <div class="label">
+                            Coordinate Basis
+                        </div>
+
+                        <div class="field-value">
+                            {{
+                                best_location.get(
+                                    "coordinate_basis"
+                                )
+                                or "Unknown"
+                            }}
+                        </div>
+
+                    </div>
+
+
+                    {% if
+                        best_location.get(
+                            "map_identity"
+                        )
+                    %}
+
+                    <div class="location-field">
+
+                        <div class="label">
+                            Map Identity
+                        </div>
+
+                        <div class="field-value">
+                            {{
+                                best_location[
+                                    "map_identity"
+                                ]
+                            }}
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    {% if
+                        best_location.get(
+                            "source_match"
+                        ) is not none
+                    %}
+
+                    <div class="location-field">
+
+                        <div class="label">
+                            Source Match
+                        </div>
+
+                        <div class="field-value">
+                            {{
+                                best_location[
+                                    "source_match"
+                                ]
+                            }}%
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    {% if
+                        best_location.get(
+                            "official_map_source_url"
+                        )
+                    %}
+
+                    <div class="location-field">
+
+                        <div class="label">
+                            Official Map Source
+                        </div>
+
+                        <div class="field-value">
+
+                            <a
+                                class="source-link"
+                                href="{{ best_location['official_map_source_url'] }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {{
+                                    best_location[
+                                        "official_map_source_url"
+                                    ]
+                                }}
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="location-badges">
+
+                    <span class="badge">
+                        CONFIDENCE:
+                        {{
+                            best_location[
+                                "confidence"
+                            ]
+                        }}%
+                    </span>
+
+                    <span class="badge">
+                        {{
+                            best_location[
+                                "status"
+                            ]
+                        }}
+                    </span>
+
+                    {% if
+                        best_location.get(
+                            "source_match"
+                        ) is not none
+                    %}
+
+                    <span class="badge">
+                        SOURCE MATCH:
+                        {{
+                            best_location[
+                                "source_match"
+                            ]
+                        }}%
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                {% if
+                    best_location.get(
+                        "reason"
+                    )
+                %}
+
+                <div class="location-reason">
+
+                    <strong>
+                        Correlation rationale:
+                    </strong>
+
+                    {{
+                        best_location[
+                            "reason"
+                        ]
+                    }}
+
+                </div>
+
+                {% endif %}
+
+
+                <div class="map-actions">
+
+                    {% if
+                        best_location.get(
+                            "google_maps_url"
+                        )
+                    %}
+
+                    <a
+                        class="map-button"
+                        href="{{ best_location['google_maps_url'] }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        OPEN OFFICIAL MAP
+                    </a>
+
+                    {% endif %}
+
+
+                    {% if
+                        best_location.get(
+                            "openstreetmap_url"
+                        )
+                    %}
+
+                    <a
+                        class="map-button"
+                        href="{{ best_location['openstreetmap_url'] }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        OPEN IN OPENSTREETMAP
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="attribution">
+                    {{
+                        best_location.get(
+                            "attribution"
+                        )
+                        or ""
+                    }}
+                </div>
+
+            </div>
+
+
+            <div class="map-frame">
+
+                {% if
+                    best_location.get(
+                        "map_embed_url"
+                    )
+                %}
+
+                <iframe
+                    title="Public organization location map"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    src="{{ best_location['map_embed_url'] }}"
+                ></iframe>
+
+                {% elif
+                    best_location.get(
+                        "latitude"
+                    )
+                    and
+                    best_location.get(
+                        "longitude"
+                    )
+                %}
+
+                <iframe
+                    title="Public organization location map"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    src="https://maps.google.com/maps?q={{ best_location['latitude'] }},{{ best_location['longitude'] }}&z=16&output=embed"
+                ></iframe>
+
+                {% else %}
+
+                <div
+                    style="
+                        padding: 30px;
+                        color: #70869a;
+                        font-size: 11px;
+                    "
+                >
+                    Map identity identified,
+                    but no embeddable map
+                    view is available.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <section class="section">
+
+        <div class="section-title">
+            External Intelligence Assets
+        </div>
+
+        {% if assets %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>DOMAIN</th>
+                        <th>ROOT DOMAIN</th>
+                        <th>CLASSIFICATION</th>
+                        <th>CORRELATION</th>
+                        <th>EVIDENCE</th>
+                        <th>LEVEL</th>
+                        <th>STATUS</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for asset in assets %}
+
+                    <tr>
+
+                        <td>
+                            {{ asset["value"] }}
+                        </td>
+
+                        <td>
+                            {{
+                                asset[
+                                    "root_domain"
+                                ]
+                                or "—"
+                            }}
+                        </td>
+
+                        <td>
+                            {{
+                                asset[
+                                    "classification"
+                                ]
+                            }}
+                        </td>
+
+                        <td>
+                            {{
+                                asset[
+                                    "confidence"
+                                ]
+                            }}%
+                        </td>
+
+                        <td>
+
+                            {% if
+                                asset[
+                                    "evidence_level"
+                                ]
+                                ==
+                                "NOT_ANALYZED"
+                            %}
+
+                            —
+
+                            {% else %}
+
+                            {{
+                                asset[
+                                    "evidence_score"
+                                ]
+                            }}%
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{
+                                asset[
+                                    "evidence_level"
+                                ]
+                            }}
+                        </td>
+
+                        <td>
+                            {{
+                                asset[
+                                    "verification_status"
+                                ]
+                            }}
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            No public assets recorded.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="section">
+
+        <div class="section-title">
+            Public Account Candidates
+        </div>
+
+        <div class="description">
+            Public organization account
+            candidates. These observations
+            do not independently establish
+            ownership or operational control.
+        </div>
+
+        {% if public_accounts %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>PLATFORM</th>
+                        <th>HANDLE</th>
+                        <th>PATH</th>
+                        <th>ACCOUNT URL</th>
+                        <th>CONFIDENCE</th>
+                        <th>STATUS</th>
+                        <th>RELATIONSHIP</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for account in public_accounts %}
+
+                    <tr>
+
+                        <td>
+                            {{
+                                account[
+                                    "platform"
+                                ]
+                            }}
+                        </td>
+
+                        <td>
+                            {{
+                                account[
+                                    "handle"
+                                ]
+                            }}
+                        </td>
+
+                        <td>
+                            {{
+                                account[
+                                    "account_path"
+                                ]
+                            }}
+                        </td>
+
+                        <td>
+
+                            <a
+                                class="source-link"
+                                href="{{ account['account_url'] }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {{
+                                    account[
+                                        "account_url"
+                                    ]
+                                }}
+                            </a>
+
+                        </td>
+
+                        <td>
+                            {{
+                                account[
+                                    "confidence"
+                                ]
+                            }}%
+                        </td>
+
+                        <td>
+                            {{
+                                account[
+                                    "verification_status"
+                                ]
+                            }}
+                        </td>
+
+                        <td>
+                            {{
+                                account[
+                                    "relationship_status"
+                                ]
+                            }}
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            No public account
+            candidates stored.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="section">
+
+        <div class="section-title">
+            Authoritative Public References
+        </div>
+
+        <div class="description">
+            Public references observed on
+            government or public-authority
+            sources. Reference Type describes
+            the context in which the organization
+            was observed. Relationship describes
+            the broader evidence relationship.
+        </div>
+
+        {% if authoritative_references %}
+
+        <div class="table-wrapper">
+
+            <table style="min-width: 1160px;">
+
+                <thead>
+
+                    <tr>
+                        <th>SOURCE DOMAIN</th>
+                        <th>TITLE</th>
+                        <th>REFERENCE TYPE</th>
+                        <th>LINKED DOMAIN</th>
+                        <th>CONFIDENCE</th>
+                        <th>RELATIONSHIP</th>
+                        <th>SOURCE URL</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for reference in authoritative_references %}
+
+                    <tr>
+
+                        <td>
+                            {{
+                                reference[
+                                    "source_domain"
+                                ]
+                            }}
+                        </td>
+
+
+                        <td>
+                            {{
+                                reference[
+                                    "title"
+                                ]
+                                or "—"
+                            }}
+                        </td>
+
+
+                        <td>
+
+                            <span class="reference-type">
+                                {{
+                                    reference[
+                                        "reference_type"
+                                    ]
+                                    or
+                                    "AUTHORITATIVE_REFERENCE"
+                                }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+                            {{
+                                reference[
+                                    "linked_domain"
+                                ]
+                                or "—"
+                            }}
+                        </td>
+
+
+                        <td>
+                            {{
+                                reference[
+                                    "confidence"
+                                ]
+                            }}%
+                        </td>
+
+
+                        <td>
+                            {{
+                                reference[
+                                    "relationship_status"
+                                ]
+                            }}
+                        </td>
+
+
+                        <td>
+
+                            <a
+                                class="source-link"
+                                href="{{ reference['source_url'] }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {{
+                                    reference[
+                                        "source_url"
+                                    ]
+                                }}
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            No authoritative public
+            references stored.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="section">
+
+        <div class="section-title">
+            Findings
+        </div>
+
+        {% if findings %}
+
+        <div class="finding-list">
+
+        {% for finding in findings %}
+
+            <article class="finding">
+
+                <div class="finding-header">
+
+                    <div>
+
+                        <div class="finding-title">
+                            {{
+                                finding[
+                                    "title"
+                                ]
+                            }}
+                        </div>
+
+                        <div class="finding-asset">
+                            Representative Asset:
+                            {{
+                                finding[
+                                    "asset_value"
+                                ]
+                                or
+                                "Assessment-level"
+                            }}
+                        </div>
+
+                    </div>
+
+
+                    {% if
+                        finding[
+                            "severity"
+                        ]
+                        ==
+                        "REVIEW"
+                    %}
+
+                    <div
+                        class="
+                            severity
+                            severity-review
+                        "
+                    >
+                        REVIEW
+                    </div>
+
+                    {% else %}
+
+                    <div class="severity">
+                        {{
+                            finding[
+                                "severity"
+                            ]
+                        }}
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="finding-body">
+                    {{
+                        finding[
+                            "description"
+                        ]
+                    }}
+                </div>
+
+
+                <div class="finding-body">
+
+                    <strong>
+                        Evidence:
+                    </strong>
+
+                    {{
+                        finding[
+                            "evidence_summary"
+                        ]
+                    }}
+
+                </div>
+
+
+                <div class="finding-body">
+
+                    <strong>
+                        Recommendation:
+                    </strong>
+
+                    {{
+                        finding[
+                            "recommendation"
+                        ]
+                    }}
+
+                </div>
+
+
+                <div class="finding-body">
+
+                    <strong>
+                        Finding Confidence:
+                    </strong>
+
+                    {{
+                        finding[
+                            "confidence"
+                        ]
+                    }}%
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            No findings generated.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="section">
+
+        <div class="section-title">
+            Evidence Records
+        </div>
+
+        <div class="interpretation-note">
+
+            Search Identity Relevance,
+            Public Account Confidence,
+            Authoritative Reference
+            Confidence, Location Confidence,
+            and Source Match represent
+            different evidence concepts.
+
+            A Location Source Match of
+            <strong>100%</strong>
+            means that the map reference
+            itself was observed directly
+            on the candidate website.
+
+            It does not mean ARTEMIS is
+            claiming absolute geographic
+            truth.
+
+            An authoritative reference
+            supports public identity
+            correlation, but does not by
+            itself establish legal ownership
+            or operational control of an
+            associated domain.
+
+        </div>
+
+
+        {% if evidence %}
+
+        <div class="evidence-list">
+
+        {% for item in evidence %}
+
+            <div class="evidence-item">
+
+                <div class="evidence-source">
+                    {{ item["source"] }}
+                </div>
+
+                <div class="evidence-meta">
+                    Asset:
+                    {{
+                        item[
+                            "asset_value"
+                        ]
+                        or
+                        "Assessment-level"
+                    }}
+                </div>
+
+
+                {% if item["context"] %}
+
+                <div class="evidence-context">
+                    {{
+                        item[
+                            "context"
+                        ]
+                    }}
+                </div>
+
+                {% endif %}
+
+
+                {% if item["source_url"] %}
+
+                <div style="margin-top: 7px;">
+
+                    <a
+                        class="source-link"
+                        href="{{ item['source_url'] }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        {{
+                            item[
+                                "source_url"
+                            ]
+                        }}
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            No evidence records stored.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="section">
+
+        <div class="section-title">
+            Methodology & Limitations
+        </div>
+
+        <div class="methodology">
+
+            <p>
+                <strong>ARTEMIS Scope</strong>
+                performs passive public-source
+                organization discovery, domain
+                correlation, website identity
+                analysis, public-account discovery,
+                authoritative-reference discovery,
+                public-location correlation and
+                reporting.
+            </p>
+
+            <p>
+                Authoritative references are
+                classified according to the
+                public context in which an
+                organization was observed.
+                Examples include official
+                directories, registries,
+                regulator references,
+                institutional mentions,
+                and public-authority news.
+            </p>
+
+            <p>
+                A Reference Type is an
+                evidence-context classification.
+                It does not independently establish
+                ownership, control, endorsement,
+                licensing, or accreditation unless
+                the underlying public authority
+                source explicitly supports such
+                a conclusion.
+            </p>
+
+            <p>
+                When a strong website candidate
+                directly publishes a Google Maps
+                or compatible map reference,
+                ARTEMIS may classify the result as
+                <strong>
+                    DIRECT_OFFICIAL_MAP_REFERENCE
+                </strong>.
+            </p>
+
+            <p>
+                A Source Match value of 100%
+                means the public map reference
+                was observed directly on the
+                candidate website. This is
+                separate from Location Confidence.
+            </p>
+
+            <p>
+                If the resolved map reference
+                exposes a strongly matching
+                organization Place identity but
+                does not expose raw coordinates
+                in its URL, ARTEMIS preserves
+                the Place identity and map
+                reference without substituting
+                approximate geocoder coordinates
+                as official coordinates.
+            </p>
+
+            <p>
+                OpenStreetMap / Nominatim may
+                still provide broad metadata
+                such as city or country and
+                may act as a fallback when no
+                direct map reference exists.
+            </p>
+
+            <div class="limitation">
+                ARTEMIS Scope does not perform
+                exploitation, credential attacks,
+                destructive validation,
+                authentication attempts, or
+                intrusive network scanning.
+                Public intelligence observations
+                should still be independently
+                reviewed before being treated
+                as legal proof of ownership
+                or control.
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+        ARTEMIS Scope •
+        External Intelligence
+        Assessment Report
+    </footer>
+
+</div>
+
+</body>
+
+</html>

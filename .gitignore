@@ -1,0 +1,54 @@
+# =========================================================
+# ARTEMIS Scope
+# Git Ignore Rules
+# =========================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Runtime database / cache
+data/*.db
+data/*.db-*
+data/*.sqlite
+data/*.sqlite3
+data/*cache*.json
+
+# Generated reports
+reports/*.html
+
+# Logs / temporary files
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+tmp/
+temp/
+
+# IDE / editor metadata
+.vscode/
+.idea/
+
+# OS metadata
+.DS_Store
+Thumbs.db

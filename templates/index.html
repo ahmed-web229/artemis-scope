@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ARTEMIS Scope</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                radial-gradient(
+                    circle at top,
+                    #10233f 0%,
+                    #07111f 38%,
+                    #03070d 100%
+                );
+            color: #f4f7fb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: min(920px, 92%);
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .brand {
+            margin-bottom: 45px;
+        }
+
+        .brand-logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .brand-logo img {
+            width: 190px;
+            max-width: 50vw;
+            height: auto;
+            display: block;
+            object-fit: contain;
+
+            filter:
+                drop-shadow(
+                    0 0 12px rgba(62, 166, 255, 0.20)
+                )
+                drop-shadow(
+                    0 0 30px rgba(62, 166, 255, 0.12)
+                );
+        }
+
+        h1 {
+            font-size: 46px;
+            letter-spacing: 8px;
+            margin-bottom: 12px;
+        }
+
+        .scope {
+            color: #3ea6ff;
+        }
+
+        .tagline {
+            color: #91a4bb;
+            letter-spacing: 3px;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .assessment-card {
+            max-width: 650px;
+            margin: auto;
+            padding: 34px;
+            text-align: left;
+            border: 1px solid #1e3855;
+            border-radius: 18px;
+            background: rgba(8, 18, 32, 0.82);
+        }
+
+        .assessment-card h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #8397ae;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 26px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #a8b8ca;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: #050d17;
+            border: 1px solid #28445f;
+            border-radius: 9px;
+            color: white;
+            padding: 14px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #3ea6ff;
+        }
+
+        .authorization {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            margin: 20px 0 26px;
+            color: #91a4bb;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .authorization input {
+            margin-top: 3px;
+        }
+
+        .authorization label {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 9px;
+            padding: 14px;
+            background: #238ee8;
+            color: white;
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #35a4ff;
+        }
+
+        .error {
+            margin-bottom: 20px;
+            padding: 12px 14px;
+            border: 1px solid #80444a;
+            border-radius: 8px;
+            background: rgba(128, 40, 48, 0.20);
+            color: #ff9ca5;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .footer {
+            margin-top: 40px;
+            color: #53677e;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 31px;
+                letter-spacing: 5px;
+            }
+
+            .tagline {
+                font-size: 10px;
+                letter-spacing: 2px;
+            }
+
+            .brand-logo img {
+                width: 150px;
+            }
+
+            .assessment-card {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="brand">
+
+        <div class="brand-logo">
+            <img
+                src="{{ url_for('static', filename='img/logo.png') }}"
+                alt="ARTEMIS Scope Logo"
+            >
+        </div>
+
+        <h1>
+            ARTEMIS <span class="scope">SCOPE</span>
+        </h1>
+
+        <div class="tagline">
+            Zero-Knowledge External Intelligence Platform
+        </div>
+
+    </div>
+
+    <div class="assessment-card">
+
+        <h2>New Assessment</h2>
+
+        <p class="description">
+            Start an external intelligence assessment using only
+            the organization's public identity.
+        </p>
+
+        {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form
+            method="POST"
+            action="{{ url_for('start_assessment') }}"
+        >
+
+            <label for="organization">
+                ORGANIZATION NAME
+            </label>
+
+            <input
+                id="organization"
+                name="organization"
+                type="text"
+                value="{{ organization }}"
+                placeholder="Enter organization name"
+                autocomplete="off"
+                required
+            >
+
+            <div class="authorization">
+
+                <input
+                    id="authorization"
+                    name="authorization"
+                    type="checkbox"
+                >
+
+                <label for="authorization">
+                    I confirm that I am authorized to assess
+                    this organization.
+                </label>
+
+            </div>
+
+            <button type="submit">
+                START ASSESSMENT
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="footer">
+        ARTEMIS Scope v0.1.0
+        • Discover
+        • Correlate
+        • Analyze
+        • Report
+    </div>
+
+</div>
+
+</body>
+</html>
