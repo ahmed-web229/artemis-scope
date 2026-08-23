@@ -66,7 +66,7 @@ REQUEST_TIMEOUT = 10
 #   when available (for example iq.example.com) instead
 #   of treating every sibling under the same registrable
 #   root as equivalent.
-CACHE_VERSION = "7"
+CACHE_VERSION = "8"
 
 MAX_LOCATION_QUERIES = 8
 MAX_WEBSITE_LOCATION_HINTS = 5
@@ -4534,6 +4534,155 @@ def location_result_key(
     )
 
 
+def metadata_matches_official_map(
+    official_candidate,
+    metadata_candidate,
+):
+    map_identity = (
+        official_candidate.get(
+            "map_identity"
+        )
+        or ""
+    )
+
+    organization = (
+        official_candidate.get(
+            "organization"
+        )
+        or ""
+    )
+
+    map_tokens = set(
+        normalize_tokens(
+            map_identity
+        )
+    )
+
+    organization_tokens = set(
+        normalize_tokens(
+            organization
+        )
+    )
+
+    # Tokens present in the map identity but not
+    # in the organization name are treated as
+    # location evidence.
+    #
+    # Example:
+    #   Alnaji University, Baghdad
+    # becomes:
+    #   {"baghdad"}
+    location_tokens = (
+        map_tokens
+        - organization_tokens
+    )
+
+    metadata_parts = [
+        metadata_candidate.get(
+            "display_name"
+        ),
+        metadata_candidate.get(
+            "city"
+        ),
+        metadata_candidate.get(
+            "state"
+        ),
+        metadata_candidate.get(
+            "country"
+        ),
+    ]
+
+    address = metadata_candidate.get(
+        "address"
+    )
+
+    if isinstance(
+        address,
+        dict,
+    ):
+        metadata_parts.extend(
+            value
+            for value in address.values()
+            if isinstance(
+                value,
+                str,
+            )
+        )
+
+    elif isinstance(
+        address,
+        str,
+    ):
+        metadata_parts.append(
+            address
+        )
+
+    metadata_text = " ".join(
+        str(part)
+        for part in metadata_parts
+        if part
+    )
+
+    metadata_tokens = set(
+        normalize_tokens(
+            metadata_text
+        )
+    )
+
+    if (
+        location_tokens
+        and location_tokens
+        & metadata_tokens
+    ):
+        return True
+
+    # When the official map contains direct
+    # coordinates, geocoder metadata may also be
+    # accepted when it resolves to approximately
+    # the same area. This supports map identities
+    # that contain only the organization name.
+    try:
+        official_latitude = float(
+            official_candidate.get(
+                "latitude"
+            )
+        )
+        official_longitude = float(
+            official_candidate.get(
+                "longitude"
+            )
+        )
+        metadata_latitude = float(
+            metadata_candidate.get(
+                "latitude"
+            )
+        )
+        metadata_longitude = float(
+            metadata_candidate.get(
+                "longitude"
+            )
+        )
+
+    except (
+        TypeError,
+        ValueError,
+    ):
+        return False
+
+    return (
+        abs(
+            official_latitude
+            - metadata_latitude
+        )
+        <= 0.20
+        and abs(
+            official_longitude
+            - metadata_longitude
+        )
+        <= 0.20
+    )
+
+
 def enrich_official_candidate(
     official_candidate,
     geocoded_candidates,
@@ -4542,12 +4691,37 @@ def enrich_official_candidate(
         return None
 
     if not geocoded_candidates:
+        official_candidate[
+            "metadata_enrichment_status"
+        ] = "NO_GEOCODER_METADATA"
+
+        return official_candidate
+
+    compatible_candidates = [
+        candidate
+
+        for candidate
+        in geocoded_candidates
+
+        if metadata_matches_official_map(
+            official_candidate,
+            candidate,
+        )
+    ]
+
+    if not compatible_candidates:
+        official_candidate[
+            "metadata_enrichment_status"
+        ] = (
+            "REJECTED_LOCATION_CONFLICT"
+        )
+
         return official_candidate
 
     best_metadata = None
 
     for candidate in (
-        geocoded_candidates
+        compatible_candidates
     ):
         if (
             candidate.get(
@@ -4563,13 +4737,15 @@ def enrich_official_candidate(
 
     if best_metadata is None:
         best_metadata = (
-            geocoded_candidates[
+            compatible_candidates[
                 0
             ]
         )
 
     # Nominatim is used only for broad metadata
-    # such as city, region and country.
+    # such as city, region and country after the
+    # metadata has passed location consistency
+    # validation against the official map.
     #
     # Its coordinates do NOT overwrite the
     # direct Google Maps reference.
@@ -4625,6 +4801,10 @@ def enrich_official_candidate(
     ] = best_metadata.get(
         "longitude"
     )
+
+    official_candidate[
+        "metadata_enrichment_status"
+    ] = "ACCEPTED_CONSISTENT_GEOCODER_MATCH"
 
     return official_candidate
 
