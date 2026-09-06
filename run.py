@@ -1,3 +1,6 @@
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 from flask import (
     Flask,
     redirect,
@@ -55,8 +58,12 @@ from app.reporting.report import (
     save_report_html,
 )
 
+# Explicitly load the .env file from the nested app/database/ directory
+env_path = Path("app/database/.env")
+load_dotenv(dotenv_path=env_path)
 
 app = Flask(__name__)
+app.secret_key = os.getenv("FLASK_SECRET_KEY", default="1020304050")  # flask needs a secret key for session management without it you will get a runtime error or it will give false positive errors when trying to use the session object. This is a security measure to prevent tampering with session data. The secret key is used to sign the session cookie, ensuring that the data stored in the session cannot be modified by the client. If you don't set a secret key, Flask will raise an error when you try to use sessions. 
 
 
 @app.route("/")
