@@ -16,7 +16,7 @@ ARTEMIS Scope is an open-source cybersecurity project for passive public-source 
 
 ## About
 
-**Version:** v1.0.0<br>
+**Version:** v1.2.0<br>
 **Created & Developed by:** Ahmed Ziyad<br>
 **Developer:** Cybersecurity Student<br>
 **Contact:** ahmedziyad555@gmail.com<br>
